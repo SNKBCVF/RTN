@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -7,55 +7,113 @@
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <style>
   body { font-family: Roboto, Arial, sans-serif; margin: 0; background: #f6f7fb; color: #222; }
-  .wrap { padding: 12px; }
+  .wrap { padding: 12px; max-width: 600px; margin: 0 auto; }
   video { width: 100%; max-height: 36vh; background: #000; display: none; border-radius: 6px; }
-  button { font-size: 16px; padding: 12px 14px; border: 0; border-radius: 6px; background: #4a7ec8; color: #fff; }
+  button { font-size: 16px; padding: 12px 14px; border: 0; border-radius: 6px; background: #4a7ec8; color: #fff; cursor: pointer; }
+  button:active { opacity: 0.85; }
   button.sec { background: #777; }
   button.ok { background: #1e8449; }
-  .fila { display: flex; gap: 8px; margin-top: 8px; }
+  button.activo { outline: 3px solid #1b365d; font-weight: bold; }
+  .fila { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
   .fila > * { flex: 1; min-width: 0; }
-  input { font-size: 18px; padding: 12px; border: 1px solid #bbb; border-radius: 6px; box-sizing: border-box; width: 100%; }
-  #msg { font-weight: bold; margin: 10px 0; min-height: 22px; }
-  table { width: 100%; border-collapse: collapse; background: #fff; font-size: 13px; margin-top: 8px; }
-  th, td { text-align: left; padding: 9px 5px; border-bottom: 1px solid #ddd; word-break: break-all; }
+  input[type="text"], input:not([type]) { font-size: 18px; padding: 12px; border: 1px solid #bbb; border-radius: 6px; box-sizing: border-box; width: 100%; }
+  .barra-fecha { display: flex; gap: 8px; margin-top: 12px; background: #e9edf5; padding: 8px; border-radius: 6px; align-items: center; }
+  .barra-fecha label { font-size: 14px; font-weight: bold; color: #333; white-space: nowrap; }
+  input[type="date"] { flex: 1; font-size: 16px; padding: 8px 10px; border: 1px solid #bbb; border-radius: 6px; background: #fff; color: #222; font-family: inherit; }
+  .btn-hoy { flex: 0 0 auto; padding: 9px 14px; font-size: 14px; background: #34495e; }
+  #msg { font-weight: bold; margin: 10px 0; min-height: 22px; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; font-size: 12px; margin-top: 8px; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  th { background: #eef1f6; color: #333; font-weight: bold; }
+  th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid #ddd; }
+  td:first-child { word-break: break-all; font-weight: 500; }
+  td:last-child, th:last-child { white-space: nowrap; text-align: center; }
   tr.falta td:last-child { color: #c0392b; font-weight: bold; }
   tr:not(.falta) td:last-child { color: #1e8449; font-weight: bold; }
+  .vacio { text-align: center; color: #777; padding: 20px !important; font-style: italic; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <video id="v" playsinline muted></video>
+  
   <div class="fila">
     <button id="go" onclick="iniciar()">Iniciar cámara</button>
     <button id="stop" class="sec" style="display:none" onclick="parar()">Cerrar cámara</button>
   </div>
+
   <div class="fila">
     <input id="c" inputmode="numeric" placeholder="o escribe el código">
     <button onclick="registrar($('c').value); $('c').value='';">Guardar</button>
   </div>
+
   <div class="fila">
     <button class="ok" onclick="sincronizar()">Sincronizar (<span id="pend">0</span>)</button>
   </div>
+
   <div id="msg"></div>
-  <div class="fila">
-    <button onclick="filtrar('todos')">Todos</button>
-    <button onclick="filtrar('faltan')">Faltan (<span id="nf">0</span>)</button>
+
+  <div class="barra-fecha">
+    <label for="fechaSel">Fecha:</label>
+    <input type="date" id="fechaSel" onchange="cambiarFecha()">
+    <button class="btn-hoy" onclick="irAHoy()">Hoy</button>
   </div>
+
+  <div class="fila">
+    <button id="btnTodos" class="activo" onclick="filtrar('todos')">Todos (<span id="nt">0</span>)</button>
+    <button id="btnFaltan" onclick="filtrar('faltan')">Faltan (<span id="nf">0</span>)</button>
+  </div>
+
   <table>
-    <thead><tr><th>CODIGO</th><th>ESCANEO 1</th><th>ESCANEO 2</th><th>ESTADO</th></tr></thead>
+    <thead>
+      <tr>
+        <th>CÓDIGO</th>
+        <th>ESCANEO 1</th>
+        <th>ESCANEO 2</th>
+        <th>ESTADO</th>
+      </tr>
+    </thead>
     <tbody id="tb"></tbody>
   </table>
 </div>
+
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbz5HjitN5tL__jRxGK55-45fT7Li61Cr2FST8XQRfUuDyW9HCUq5QI4EpORJv_98yc/exec';
 var filas = [], cola = [], filtro = 'todos';
 var ultimo = '', tVisto = 0, vistos = {}, stream = null, activo = false, det = null, zx = null;
 
-
 function $(id) { return document.getElementById(id); }
 function clave(v) { return String(v).replace(/\s+/g, '').replace(/^0+(?=\d)/, ''); }
-function filtrar(f) { filtro = f; dibujar(); }
 
+function hoyISO() {
+  var d = new Date();
+  var m = (d.getMonth() + 1 < 10 ? '0' : '') + (d.getMonth() + 1);
+  var dia = (d.getDate() < 10 ? '0' : '') + d.getDate();
+  return d.getFullYear() + '-' + m + '-' + dia;
+}
+
+function extraerFechaISO(fechaHoraTxt) {
+  if (!fechaHoraTxt) return '';
+  var soloFecha = String(fechaHoraTxt).split(' ')[0];
+  var partes = soloFecha.split('/');
+  if (partes.length !== 3) return '';
+  return partes[2] + '-' + partes[1].padStart(2, '0') + '-' + partes[0].padStart(2, '0');
+}
+
+function cambiarFecha() {
+  dibujar();
+}
+
+function irAHoy() {
+  $('fechaSel').value = hoyISO();
+  dibujar();
+}
+
+function filtrar(f) {
+  filtro = f;
+  $('btnTodos').className = (f === 'todos') ? 'activo' : '';
+  $('btnFaltan').className = (f === 'faltan') ? 'activo' : '';
+  dibujar();
+}
 
 function guardarLocal() {
   try {
@@ -63,13 +121,13 @@ function guardarLocal() {
     localStorage.setItem('esc_cola', JSON.stringify(cola));
   } catch (e) {}
 }
+
 function cargarLocal() {
   try {
     filas = JSON.parse(localStorage.getItem('esc_filas') || '[]');
     cola = JSON.parse(localStorage.getItem('esc_cola') || '[]');
   } catch (e) { filas = []; cola = []; }
 }
-
 
 function ahoraTxt() {
   var d = new Date();
@@ -78,13 +136,11 @@ function ahoraTxt() {
          p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
 }
 
-
 function indice(cod) {
   var k = clave(cod);
   for (var i = 0; i < filas.length; i++) { if (clave(filas[i][0]) === k) return i; }
   return -1;
 }
-
 
 function aplicar(cod, t) {
   var i = indice(cod);
@@ -92,7 +148,6 @@ function aplicar(cod, t) {
   if (filas[i][2] === '') { filas[i][2] = t; filas[i][3] = 'OK'; return 2; }
   return 0;
 }
-
 
 function registrar(cod) {
   cod = String(cod || '').replace(/\s+/g, '');
@@ -107,22 +162,53 @@ function registrar(cod) {
   if (r === 1) { cola.push({ c: cod, t: t }); $('msg').textContent = 'Escaneo 1: ' + cod; }
   else if (r === 2) { cola.push({ c: cod, t: t }); $('msg').textContent = 'Escaneo 2: ' + cod; }
   else { $('msg').textContent = 'Ya tenía los dos escaneos: ' + cod; }
+  
   if (navigator.vibrate) navigator.vibrate(80);
+  $('fechaSel').value = hoyISO();
   guardarLocal();
   dibujar();
 }
 
-
 function dibujar() {
   var tb = $('tb');
   tb.innerHTML = '';
-  var faltan = 0;
-  filas.forEach(function (f) { if (f[3] === 'FALTA') faltan++; });
-  $('nf').textContent = faltan;
-  $('pend').textContent = cola.length;
+  var fechaObjetivo = $('fechaSel').value;
+  var totalDia = 0;
+  var faltanDia = 0;
+  var filasVisibles = [];
+
   for (var i = filas.length - 1; i >= 0; i--) {
     var f = filas[i];
+    var f1 = extraerFechaISO(f[1]);
+    var f2 = extraerFechaISO(f[2]);
+    
+    if (fechaObjetivo && f1 !== fechaObjetivo && f2 !== fechaObjetivo) {
+      continue;
+    }
+
+    totalDia++;
+    if (f[3] === 'FALTA') faltanDia++;
+
     if (filtro === 'faltan' && f[3] !== 'FALTA') continue;
+    filasVisibles.push(f);
+  }
+
+  $('nt').textContent = totalDia;
+  $('nf').textContent = faltanDia;
+  $('pend').textContent = cola.length;
+
+  if (filasVisibles.length === 0) {
+    var trVacio = document.createElement('tr');
+    var tdVacio = document.createElement('td');
+    tdVacio.colSpan = 4;
+    tdVacio.className = 'vacio';
+    tdVacio.textContent = 'No hay registros para esta fecha.';
+    trVacio.appendChild(tdVacio);
+    tb.appendChild(trVacio);
+    return;
+  }
+
+  filasVisibles.forEach(function (f) {
     var tr = document.createElement('tr');
     if (f[3] === 'FALTA') tr.className = 'falta';
     f.forEach(function (v) {
@@ -131,9 +217,8 @@ function dibujar() {
       tr.appendChild(td);
     });
     tb.appendChild(tr);
-  }
+  });
 }
-
 
 function iniciar() {
   navigator.mediaDevices.getUserMedia({
@@ -155,7 +240,6 @@ function iniciar() {
   });
 }
 
-
 function parar() {
   activo = false;
   if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
@@ -163,7 +247,6 @@ function parar() {
   $('stop').style.display = 'none';
   $('go').style.display = 'block';
 }
-
 
 function leerFrame() {
   var v = $('v');
@@ -187,7 +270,6 @@ function leerFrame() {
     .catch(function () { return null; });
 }
 
-
 function buscar() {
   if (!activo) return;
   leerFrame().then(function (c) {
@@ -201,7 +283,6 @@ function buscar() {
     setTimeout(buscar, det ? 250 : 700);
   });
 }
-
 
 function sincronizar() {
   if (!cola.length) { cargarServidor(); return; }
@@ -223,7 +304,6 @@ function sincronizar() {
     });
 }
 
-
 function cargarServidor() {
   fetch(API).then(function (r) { return r.json(); }).then(function (r) {
     filas = r.filas;
@@ -236,7 +316,7 @@ function cargarServidor() {
   });
 }
 
-
+$('fechaSel').value = hoyISO();
 cargarLocal();
 dibujar();
 if (!cola.length) cargarServidor();
