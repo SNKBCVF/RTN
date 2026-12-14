@@ -3,77 +3,403 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Control de escaneos</title>
+<title>SAP WM - Control de Escaneos</title>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <style>
-  body { font-family: Roboto, Arial, sans-serif; margin: 0; background: #f6f7fb; color: #222; }
-  .wrap { padding: 12px; max-width: 600px; margin: 0 auto; }
-  video { width: 100%; max-height: 36vh; background: #000; display: none; border-radius: 6px; }
-  button { font-size: 16px; padding: 12px 14px; border: 0; border-radius: 6px; background: #4a7ec8; color: #fff; cursor: pointer; }
-  button:active { opacity: 0.85; }
-  button.sec { background: #777; }
-  button.ok { background: #1e8449; }
-  button.activo { outline: 3px solid #1b365d; font-weight: bold; }
-  .fila { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
-  .fila > * { flex: 1; min-width: 0; }
-  input[type="text"], input:not([type]) { font-size: 18px; padding: 12px; border: 1px solid #bbb; border-radius: 6px; box-sizing: border-box; width: 100%; }
-  .barra-fecha { display: flex; gap: 8px; margin-top: 12px; background: #e9edf5; padding: 8px; border-radius: 6px; align-items: center; }
-  .barra-fecha label { font-size: 14px; font-weight: bold; color: #333; white-space: nowrap; }
-  input[type="date"] { flex: 1; font-size: 16px; padding: 8px 10px; border: 1px solid #bbb; border-radius: 6px; background: #fff; color: #222; font-family: inherit; }
-  .btn-hoy { flex: 0 0 auto; padding: 9px 14px; font-size: 14px; background: #34495e; }
-  #msg { font-weight: bold; margin: 10px 0; min-height: 22px; font-size: 14px; }
-  table { width: 100%; border-collapse: collapse; background: #fff; font-size: 12px; margin-top: 8px; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-  th { background: #eef1f6; color: #333; font-weight: bold; }
-  th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid #ddd; }
-  td:first-child { word-break: break-all; font-weight: 500; }
-  td:last-child, th:last-child { white-space: nowrap; text-align: center; }
-  tr.falta td:last-child { color: #c0392b; font-weight: bold; }
-  tr:not(.falta) td:last-child { color: #1e8449; font-weight: bold; }
-  .vacio { text-align: center; color: #777; padding: 20px !important; font-style: italic; }
+  :root {
+    --sap-shell: #354a5f;
+    --sap-primary: #0a6ed1;
+    --sap-primary-hover: #0854a0;
+    --sap-bg: #f5f6f7;
+    --sap-card: #ffffff;
+    --sap-border: #d9d9d9;
+    --sap-text: #32363a;
+    --sap-muted: #6a6d70;
+    --sap-ok-bg: #f1fdf6;
+    --sap-ok-text: #107e3e;
+    --sap-ok-border: #abe2c2;
+    --sap-err-bg: #fff5f5;
+    --sap-err-text: #bb0000;
+    --sap-err-border: #f5b7b1;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: "72", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    margin: 0;
+    background: var(--sap-bg);
+    color: var(--sap-text);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Barra superior estilo SAP Fiori Shell */
+  .shell-bar {
+    background: var(--sap-shell);
+    color: #fff;
+    padding: 0 16px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .shell-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 0.3px;
+  }
+  .shell-badge {
+    background: #1b2a38;
+    border: 1px solid #4d6782;
+    color: #d1e0ee;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-weight: 700;
+  }
+  .shell-status {
+    font-size: 12px;
+    color: #d1e0ee;
+  }
+
+  .wrap {
+    padding: 12px;
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Tarjetas estilo SAP Panel */
+  .card {
+    background: var(--sap-card);
+    border: 1px solid var(--sap-border);
+    border-radius: 4px;
+    padding: 12px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .card-header {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--sap-muted);
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #ededed;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  video {
+    width: 100%;
+    max-height: 34vh;
+    background: #111;
+    display: none;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    border: 1px solid #333;
+  }
+
+  .fila {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .fila + .fila {
+    margin-top: 8px;
+  }
+
+  /* Botones estilo SAP */
+  button {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:active { transform: translateY(1px); }
+
+  .btn-primary {
+    background: var(--sap-primary);
+    color: #fff;
+    flex: 1;
+  }
+  .btn-primary:hover { background: var(--sap-primary-hover); }
+
+  .btn-secondary {
+    background: #fff;
+    color: var(--sap-primary);
+    border-color: var(--sap-primary);
+  }
+  .btn-secondary:hover { background: #ebf5fe; }
+
+  .btn-danger {
+    background: #fff;
+    color: var(--sap-err-text);
+    border-color: var(--sap-err-text);
+    flex: 1;
+  }
+
+  .btn-sync {
+    background: var(--sap-ok-text);
+    color: #fff;
+    width: 100%;
+  }
+  .btn-sync:hover { background: #0c6330; }
+
+  /* Inputs estilo SAP */
+  input[type="text"], input:not([type]), input[type="date"] {
+    font-family: inherit;
+    font-size: 14px;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid #89919a;
+    border-radius: 4px;
+    background: #fff;
+    color: var(--sap-text);
+  }
+  input:focus {
+    outline: none;
+    border-color: var(--sap-primary);
+    box-shadow: 0 0 0 2px rgba(10, 110, 209, 0.2);
+  }
+  #c {
+    flex: 1;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+  }
+
+  /* Message Strip estilo SAP */
+  .msg-strip {
+    display: none;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid #b0d4f8;
+    background: #f0f7ff;
+    color: #0854a0;
+    margin-top: 10px;
+  }
+  .msg-strip.visible { display: block; }
+  .msg-strip.ok { background: var(--sap-ok-bg); border-color: var(--sap-ok-border); color: var(--sap-ok-text); }
+  .msg-strip.err { background: var(--sap-err-bg); border-color: var(--sap-err-border); color: var(--sap-err-text); }
+
+  /* Filtros y Fecha */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .date-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 210px;
+  }
+  .date-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sap-muted);
+  }
+  .date-group input[type="date"] { flex: 1; }
+
+  /* Segmented Button estilo SAP para Todos / Faltan */
+  .seg-group {
+    display: flex;
+    width: 100%;
+    margin-top: 8px;
+  }
+  .seg-btn {
+    flex: 1;
+    background: #fff;
+    color: var(--sap-text);
+    border: 1px solid #89919a;
+    border-radius: 0;
+    font-weight: 500;
+  }
+  .seg-btn:first-child { border-radius: 4px 0 0 4px; border-right: none; }
+  .seg-btn:last-child { border-radius: 0 4px 4px 0; }
+  .seg-btn.activo {
+    background: var(--sap-shell);
+    color: #fff;
+    border-color: var(--sap-shell);
+    font-weight: 600;
+  }
+
+  /* Tabla estilo SAP ALV Grid */
+  .table-wrap {
+    background: var(--sap-card);
+    border: 1px solid var(--sap-border);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  thead th {
+    background: #eff1f3;
+    color: #32363a;
+    font-weight: 700;
+    text-align: left;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--sap-border);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  tbody td {
+    padding: 9px 8px;
+    border-bottom: 1px solid #ededed;
+    vertical-align: middle;
+  }
+  tbody tr:hover { background: #f8f9fa; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .col-cod {
+    font-family: "Consolas", "Courier New", monospace;
+    font-weight: 700;
+    font-size: 12.5px;
+    color: #1d2d3e;
+    word-break: break-all;
+  }
+  .col-fecha {
+    color: #474d53;
+    font-size: 11.5px;
+    line-height: 1.3;
+  }
+  .col-est {
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* Badges de Estado SAP */
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+  .badge-ok {
+    background: var(--sap-ok-bg);
+    color: var(--sap-ok-text);
+    border: 1px solid var(--sap-ok-border);
+  }
+  .badge-falta {
+    background: var(--sap-err-bg);
+    color: var(--sap-err-text);
+    border: 1px solid var(--sap-err-border);
+  }
+
+  .vacio {
+    text-align: center;
+    color: var(--sap-muted);
+    padding: 28px 12px !important;
+    font-size: 13px;
+  }
 </style>
 </head>
 <body>
+
+<header class="shell-bar">
+  <div class="shell-title">
+    <span class="shell-badge">WMS</span>
+    <span>Control de Escaneos</span>
+  </div>
+  <div class="shell-status" id="topStatus">Listo</div>
+</header>
+
 <div class="wrap">
-  <video id="v" playsinline muted></video>
-  
-  <div class="fila">
-    <button id="go" onclick="iniciar()">Iniciar cámara</button>
-    <button id="stop" class="sec" style="display:none" onclick="parar()">Cerrar cámara</button>
-  </div>
 
-  <div class="fila">
-    <input id="c" inputmode="numeric" placeholder="o escribe el código">
-    <button onclick="registrar($('c').value); $('c').value='';">Guardar</button>
-  </div>
+  <!-- Módulo 1: Captura y Sincronización -->
+  <section class="card">
+    <div class="card-header">
+      <span>Captura de Mercadería</span>
+      <span id="camBadge" style="font-weight:500; color:#6a6d70;">Cámara inactiva</span>
+    </div>
 
-  <div class="fila">
-    <button class="ok" onclick="sincronizar()">Sincronizar (<span id="pend">0</span>)</button>
-  </div>
+    <video id="v" playsinline muted></video>
 
-  <div id="msg"></div>
+    <div class="fila">
+      <button id="go" class="btn-primary" onclick="iniciar()">Activar Escáner</button>
+      <button id="stop" class="btn-danger" style="display:none" onclick="parar()">Detener Escáner</button>
+    </div>
 
-  <div class="barra-fecha">
-    <label for="fechaSel">Fecha:</label>
-    <input type="date" id="fechaSel" onchange="cambiarFecha()">
-    <button class="btn-hoy" onclick="irAHoy()">Hoy</button>
-  </div>
+    <div class="fila">
+      <input id="c" inputmode="numeric" placeholder="Ingreso manual de código...">
+      <button class="btn-secondary" onclick="registrar($('c').value); $('c').value='';">Registrar</button>
+    </div>
 
-  <div class="fila">
-    <button id="btnTodos" class="activo" onclick="filtrar('todos')">Todos (<span id="nt">0</span>)</button>
-    <button id="btnFaltan" onclick="filtrar('faltan')">Faltan (<span id="nf">0</span>)</button>
-  </div>
+    <div class="fila">
+      <button class="btn-sync" onclick="sincronizar()">
+        Sincronizar con Planilla (<span id="pend">0</span> pendientes)
+      </button>
+    </div>
 
-  <table>
-    <thead>
-      <tr>
-        <th>CÓDIGO</th>
-        <th>ESCANEO 1</th>
-        <th>ESCANEO 2</th>
-        <th>ESTADO</th>
-      </tr>
-    </thead>
-    <tbody id="tb"></tbody>
-  </table>
+    <div id="msg" class="msg-strip"></div>
+  </section>
+
+  <!-- Módulo 2: Parámetros de Filtro -->
+  <section class="card">
+    <div class="card-header">
+      <span>Parámetros de Consulta</span>
+    </div>
+    <div class="filter-bar">
+      <div class="date-group">
+        <label for="fechaSel">FECHA:</label>
+        <input type="date" id="fechaSel" onchange="cambiarFecha()">
+      </div>
+      <button class="btn-secondary" onclick="irAHoy()">Hoy</button>
+    </div>
+
+    <div class="seg-group">
+      <button id="btnTodos" class="seg-btn activo" onclick="filtrar('todos')">Todos (<span id="nt">0</span>)</button>
+      <button id="btnFaltan" class="seg-btn" onclick="filtrar('faltan')">Pendientes / Faltan (<span id="nf">0</span>)</button>
+    </div>
+  </section>
+
+  <!-- Módulo 3: Grilla de Resultados ALV -->
+  <section class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Escaneo 1</th>
+          <th>Escaneo 2</th>
+          <th style="text-align:center;">Estado</th>
+        </tr>
+      </thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </section>
+
 </div>
 
 <script>
@@ -83,6 +409,12 @@ var ultimo = '', tVisto = 0, vistos = {}, stream = null, activo = false, det = n
 
 function $(id) { return document.getElementById(id); }
 function clave(v) { return String(v).replace(/\s+/g, '').replace(/^0+(?=\d)/, ''); }
+
+function mostrarMsg(texto, tipo) {
+  var el = $('msg');
+  el.textContent = texto;
+  el.className = 'msg-strip visible' + (tipo ? ' ' + tipo : '');
+}
 
 function hoyISO() {
   var d = new Date();
@@ -99,9 +431,7 @@ function extraerFechaISO(fechaHoraTxt) {
   return partes[2] + '-' + partes[1].padStart(2, '0') + '-' + partes[0].padStart(2, '0');
 }
 
-function cambiarFecha() {
-  dibujar();
-}
+function cambiarFecha() { dibujar(); }
 
 function irAHoy() {
   $('fechaSel').value = hoyISO();
@@ -110,8 +440,8 @@ function irAHoy() {
 
 function filtrar(f) {
   filtro = f;
-  $('btnTodos').className = (f === 'todos') ? 'activo' : '';
-  $('btnFaltan').className = (f === 'faltan') ? 'activo' : '';
+  $('btnTodos').className = (f === 'todos') ? 'seg-btn activo' : 'seg-btn';
+  $('btnFaltan').className = (f === 'faltan') ? 'seg-btn activo' : 'seg-btn';
   dibujar();
 }
 
@@ -154,14 +484,20 @@ function registrar(cod) {
   if (!cod) return;
   var k = clave(cod), ahora = Date.now();
   if (vistos[k] && ahora - vistos[k] < 8000) {
-    $('msg').textContent = 'Ya escaneado hace instantes: ' + cod;
+    mostrarMsg('Lectura duplicada omitida: ' + cod, '');
     return;
   }
   vistos[k] = ahora;
   var t = ahoraTxt(), r = aplicar(cod, t);
-  if (r === 1) { cola.push({ c: cod, t: t }); $('msg').textContent = 'Escaneo 1: ' + cod; }
-  else if (r === 2) { cola.push({ c: cod, t: t }); $('msg').textContent = 'Escaneo 2: ' + cod; }
-  else { $('msg').textContent = 'Ya tenía los dos escaneos: ' + cod; }
+  if (r === 1) {
+    cola.push({ c: cod, t: t });
+    mostrarMsg('Escaneo 1 registrado: ' + cod, '');
+  } else if (r === 2) {
+    cola.push({ c: cod, t: t });
+    mostrarMsg('Escaneo 2 completado (OK): ' + cod, 'ok');
+  } else {
+    mostrarMsg('Código ya cerrado anteriormente: ' + cod, '');
+  }
   
   if (navigator.vibrate) navigator.vibrate(80);
   $('fechaSel').value = hoyISO();
@@ -196,13 +532,14 @@ function dibujar() {
   $('nt').textContent = totalDia;
   $('nf').textContent = faltanDia;
   $('pend').textContent = cola.length;
+  $('topStatus').textContent = cola.length > 0 ? (cola.length + ' sin subir') : 'Al día';
 
   if (filasVisibles.length === 0) {
     var trVacio = document.createElement('tr');
     var tdVacio = document.createElement('td');
     tdVacio.colSpan = 4;
     tdVacio.className = 'vacio';
-    tdVacio.textContent = 'No hay registros para esta fecha.';
+    tdVacio.textContent = 'Sin registros para la fecha seleccionada.';
     trVacio.appendChild(tdVacio);
     tb.appendChild(trVacio);
     return;
@@ -210,12 +547,30 @@ function dibujar() {
 
   filasVisibles.forEach(function (f) {
     var tr = document.createElement('tr');
-    if (f[3] === 'FALTA') tr.className = 'falta';
-    f.forEach(function (v) {
-      var td = document.createElement('td');
-      td.textContent = v;
-      tr.appendChild(td);
-    });
+    
+    var tdCod = document.createElement('td');
+    tdCod.className = 'col-cod';
+    tdCod.textContent = f[0];
+    tr.appendChild(tdCod);
+
+    var tdE1 = document.createElement('td');
+    tdE1.className = 'col-fecha';
+    tdE1.textContent = f[1] || '—';
+    tr.appendChild(tdE1);
+
+    var tdE2 = document.createElement('td');
+    tdE2.className = 'col-fecha';
+    tdE2.textContent = f[2] || '—';
+    tr.appendChild(tdE2);
+
+    var tdEst = document.createElement('td');
+    tdEst.className = 'col-est';
+    var span = document.createElement('span');
+    span.className = 'badge ' + (f[3] === 'OK' ? 'badge-ok' : 'badge-falta');
+    span.textContent = f[3];
+    tdEst.appendChild(span);
+    tr.appendChild(tdEst);
+
     tb.appendChild(tr);
   });
 }
@@ -230,13 +585,15 @@ function iniciar() {
     return v.play();
   }).then(function () {
     $('v').style.display = 'block';
-    $('stop').style.display = 'block';
+    $('stop').style.display = 'inline-flex';
     $('go').style.display = 'none';
+    $('camBadge').textContent = 'Cámara activa';
+    $('camBadge').style.color = '#107e3e';
     det = ('BarcodeDetector' in window) ? new BarcodeDetector() : null;
     activo = true;
     buscar();
   }).catch(function (e) {
-    $('msg').textContent = 'No se pudo abrir la cámara: ' + e.message;
+    mostrarMsg('Error de cámara: ' + e.message, 'err');
   });
 }
 
@@ -245,7 +602,9 @@ function parar() {
   if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
   $('v').style.display = 'none';
   $('stop').style.display = 'none';
-  $('go').style.display = 'block';
+  $('go').style.display = 'inline-flex';
+  $('camBadge').textContent = 'Cámara inactiva';
+  $('camBadge').style.color = '#6a6d70';
 }
 
 function leerFrame() {
@@ -287,32 +646,33 @@ function buscar() {
 function sincronizar() {
   if (!cola.length) { cargarServidor(); return; }
   var envio = cola.slice();
-  $('msg').textContent = 'Sincronizando ' + envio.length + '...';
+  mostrarMsg('Sincronizando ' + envio.length + ' registros con servidor...', '');
   fetch(API, { method: 'POST', body: JSON.stringify({ items: envio }) })
     .then(function (r) { return r.json(); })
     .then(function (r) {
-      if (!r.ok) throw new Error('respuesta inválida');
+      if (!r.ok) throw new Error('Respuesta inválida del servidor');
       cola = cola.slice(envio.length);
       filas = r.filas;
       cola.forEach(function (it) { aplicar(it.c, it.t); });
       guardarLocal();
       dibujar();
-      $('msg').textContent = 'Sincronizado ✓ (' + envio.length + ')';
+      mostrarMsg('Sincronización completada (' + envio.length + ' registros subidos)', 'ok');
     })
     .catch(function (e) {
-      $('msg').textContent = 'No se pudo sincronizar: ' + e.message + '. Tus escaneos siguen guardados en el teléfono.';
+      mostrarMsg('Error de conexión: ' + e.message + '. Los datos siguen respaldados en el equipo.', 'err');
     });
 }
 
 function cargarServidor() {
+  mostrarMsg('Consultando base de datos...', '');
   fetch(API).then(function (r) { return r.json(); }).then(function (r) {
     filas = r.filas;
     cola.forEach(function (it) { aplicar(it.c, it.t); });
     guardarLocal();
     dibujar();
-    $('msg').textContent = 'Lista actualizada ✓';
+    mostrarMsg('Base de datos actualizada', 'ok');
   }).catch(function (e) {
-    $('msg').textContent = 'No se pudo cargar la lista: ' + e.message;
+    mostrarMsg('No se pudo conectar al servidor: ' + e.message, 'err');
   });
 }
 
