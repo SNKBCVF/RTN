@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SAP WM - Control de Escaneos</title>
-<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
   :root {
     --sap-shell: #354a5f;
@@ -99,15 +99,14 @@
     align-items: center;
   }
 
-  video {
+  #reader {
     width: 100%;
-    max-height: 34vh;
     background: #111;
     display: none;
     border-radius: 4px;
     margin-bottom: 10px;
+    overflow: hidden;
     border: 1px solid #333;
-    object-fit: cover;
   }
 
   .fila {
@@ -335,7 +334,7 @@
       <span id="camBadge" style="font-weight:500; color:#6a6d70;">Cámara inactiva</span>
     </div>
 
-    <video id="v" playsinline muted autoplay></video>
+    <div id="reader"></div>
 
     <div class="fila">
       <button id="go" type="button" class="btn-primary" onclick="iniciar()">Activar Escáner</button>
@@ -426,14 +425,14 @@
 </div>
 
 <script>
-var API = 'https://script.google.com/macros/s/AKfycbz5HjitN5tL__jRxGK55-45fT7Li61Cr2FST8XQRfUuDyW9HCUq5QI4EpORJv_98yc/exec';
+var API = 'https://script.google.com/macros/s/AKfycbw-sIF1yCJOKVaiZhKiQQO9EkigwOsBKw2LhKqzON1w1W2d7ttL1ze5AQdWU2cGg0nCNg/exec';
 var filas = [], cola = [], filtro = 'todos';
-var stream = null, activo = false, det = null, zx = null, audioCtx = null;
+var html5QrCode = null, escaneando = false, audioCtx = null;
 
 function $(id) { return document.getElementById(id); }
 function clave(v) { return String(v).replace(/\s+/g, '').replace(/^0+(?=\d)/, ''); }
 
-/* Sonido realista y fuerte tipo pistola láser Zebra / Honeywell (2600 Hz onda cuadrada) */
+/* Sonido industrial realista (2650 Hz onda cuadrada con amplificación máxima) */
 function emitirBeep(tipo) {
   try {
     var Ctx = window.AudioContext || window.webkitAudioContext;
@@ -446,9 +445,9 @@ function emitirBeep(tipo) {
     function pulso(inicio, duracion, freq) {
       var osc = audioCtx.createOscillator();
       var gain = audioCtx.createGain();
-      osc.type = 'square'; // Onda cuadrada = timbre metálico realista de lector industrial
+      osc.type = 'square';
       osc.frequency.setValueAtTime(freq, inicio);
-      gain.gain.setValueAtTime(1.0, inicio); // Volumen máximo
+      gain.gain.setValueAtTime(1.0, inicio);
       gain.gain.setValueAtTime(1.0, inicio + duracion - 0.01);
       gain.gain.linearRampToValueAtTime(0.001, inicio + duracion);
       osc.connect(gain);
@@ -458,16 +457,13 @@ function emitirBeep(tipo) {
     }
 
     if (tipo === 'ok') {
-      // Pitido clásico corto y penetrante de captura válida
-      pulso(ahora, 0.11, 2650);
+      pulso(ahora, 0.12, 2650);
     } else if (tipo === 'ok2') {
-      // Doble pitido agudo rápido al cerrar el segundo escaneo (OK)
       pulso(ahora, 0.08, 2650);
-      pulso(ahora + 0.11, 0.09, 3100);
+      pulso(ahora + 0.11, 0.10, 3150);
     } else {
-      // Doble zumbido grave de error / código ya cerrado
-      pulso(ahora, 0.12, 320);
-      pulso(ahora + 0.16, 0.16, 260);
+      pulso(ahora, 0.13, 300);
+      pulso(ahora + 0.16, 0.18, 240);
     }
   } catch (e) {}
 }
@@ -693,4 +689,14 @@ function dibujar() {
     span.className = 'badge ' + (f[3] === 'OK' ? 'badge-ok' : 'badge-falta');
     span.textContent = f[3];
     tdEst.appendChild(span);
-    t
+    tr.appendChild(tdEst);
+
+    var tdAcc = document.createElement('td');
+    tdAcc.style.textAlign = 'center';
+    var btnEd = document.createElement('button');
+    btnEd.type = 'button';
+    btnEd.className = 'btn-icon';
+    btnEd.textContent = 'Editar';
+    btnEd.onclick = function () { abrirModal(f[0]); };
+    tdAcc.appendChild(btnEd);
+    tr.append
