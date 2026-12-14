@@ -64,14 +64,11 @@
     border-radius: 3px;
     font-weight: 700;
   }
-  .shell-status {
-    font-size: 12px;
-    color: #d1e0ee;
-  }
+  .shell-status { font-size: 12px; color: #d1e0ee; }
 
   .wrap {
     padding: 12px;
-    max-width: 680px;
+    max-width: 740px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -110,11 +107,7 @@
     object-fit: cover;
   }
 
-  .fila {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
+  .fila { display: flex; gap: 8px; align-items: center; }
   .fila + .fila { margin-top: 8px; }
 
   button {
@@ -155,7 +148,7 @@
     border: 1px solid #d9d9d9;
   }
 
-  input[type="text"], input:not([type]), input[type="date"] {
+  input[type="text"], input:not([type]), input[type="date"], select {
     font-family: inherit;
     font-size: 14px;
     height: 38px;
@@ -166,7 +159,8 @@
     color: var(--sap-text);
     width: 100%;
   }
-  input:focus {
+  select { font-weight: 600; }
+  input:focus, select:focus {
     outline: none;
     border-color: var(--sap-primary);
     box-shadow: 0 0 0 2px rgba(10, 110, 209, 0.2);
@@ -176,6 +170,22 @@
     font-family: "Consolas", "Courier New", monospace;
     font-size: 15px;
     letter-spacing: 0.5px;
+  }
+
+  .client-bar {
+    background: #f0f4f8;
+    border: 1px solid #d0dbe5;
+    padding: 8px 10px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .client-bar label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--sap-shell);
+    text-transform: uppercase;
+    margin-bottom: 4px;
   }
 
   .msg-strip {
@@ -219,7 +229,7 @@
     background: var(--sap-card);
     border: 1px solid var(--sap-border);
     border-radius: 4px;
-    overflow: hidden;
+    overflow-x: auto;
     box-shadow: 0 1px 2px rgba(0,0,0,0.04);
   }
   table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -249,6 +259,7 @@
     color: #1d2d3e;
     word-break: break-all;
   }
+  .col-cli { font-weight: 600; font-size: 11.5px; color: #354a5f; }
   .col-fecha { color: #474d53; font-size: 11px; line-height: 1.3; }
   .col-est { text-align: center; white-space: nowrap; }
 
@@ -294,12 +305,7 @@
     justify-content: space-between;
     align-items: center;
   }
-  .modal-body {
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
+  .modal-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
   .field-group label {
     display: block;
     font-size: 12px;
@@ -333,6 +339,13 @@
     <div class="card-header">
       <span>Captura de Mercadería</span>
       <span id="camBadge" style="font-weight:500; color:#6a6d70;">Cámara inactiva</span>
+    </div>
+
+    <div class="client-bar">
+      <label for="clienteSel">Cliente activo (o Todos / Consolidado para Escaneo 2 libre):</label>
+      <select id="clienteSel" onchange="dibujar()">
+        <option value="TODOS">Todos / Consolidado (Escaneo 2 libre)</option>
+      </select>
     </div>
 
     <video id="v" playsinline muted autoplay></video>
@@ -379,6 +392,7 @@
       <thead>
         <tr>
           <th>Código</th>
+          <th>Cliente</th>
           <th>Escaneo 1</th>
           <th>Escaneo 2</th>
           <th style="text-align:center;">Estado</th>
@@ -404,6 +418,10 @@
         <input type="text" id="editCod">
       </div>
       <div class="field-group">
+        <label for="editCli">Cliente:</label>
+        <input type="text" id="editCli">
+      </div>
+      <div class="field-group">
         <label for="editE1">Fecha/Hora Escaneo 1:</label>
         <input type="text" id="editE1">
       </div>
@@ -426,14 +444,14 @@
 </div>
 
 <script>
-var API = 'https://script.google.com/macros/s/AKfycbw-sIF1yCJOKVaiZhKiQQO9EkigwOsBKw2LhKqzON1w1W2d7ttL1ze5AQdWU2cGg0nCNg/exec';
-var filas = [], cola = [], filtro = 'todos';
+var API = 'https://script.google.com/macros/s/AKfycbyxwJ4a7QU2nX0uQPfxojfWBnEdYhcV70krKdI2KLazFhhMzzm--JyQDWSv3kI4MLjC/exec';
+var filas = [], cola = [], listaClientes = [], filtro = 'todos';
 var stream = null, activo = false, det = null, zx = null, audioCtx = null;
 
 function $(id) { return document.getElementById(id); }
 function clave(v) { return String(v).replace(/\s+/g, '').replace(/^0+(?=\d)/, ''); }
 
-/* Sonido realista y fuerte tipo pistola láser Zebra / Honeywell (2650 Hz onda cuadrada) */
+/* Sonido realista y fuerte tipo pistola láser (2650 Hz onda cuadrada) */
 function emitirBeep(tipo) {
   try {
     var Ctx = window.AudioContext || window.webkitAudioContext;
@@ -500,10 +518,32 @@ function filtrar(f) {
   dibujar();
 }
 
+function poblarClientes() {
+  var sel = $('clienteSel');
+  var actual = sel.value || 'TODOS';
+  sel.innerHTML = '';
+
+  var optTodos = document.createElement('option');
+  optTodos.value = 'TODOS';
+  optTodos.textContent = 'Todos / Consolidado (Escaneo 2 libre)';
+  sel.appendChild(optTodos);
+
+  listaClientes.forEach(function (cli) {
+    var opt = document.createElement('option');
+    opt.value = cli;
+    opt.textContent = cli;
+    sel.appendChild(opt);
+  });
+
+  sel.value = actual;
+  if (!sel.value) sel.value = 'TODOS';
+}
+
 function guardarLocal() {
   try {
     localStorage.setItem('esc_filas', JSON.stringify(filas));
     localStorage.setItem('esc_cola', JSON.stringify(cola));
+    localStorage.setItem('esc_clientes', JSON.stringify(listaClientes));
   } catch (e) {}
 }
 
@@ -511,7 +551,9 @@ function cargarLocal() {
   try {
     filas = JSON.parse(localStorage.getItem('esc_filas') || '[]');
     cola = JSON.parse(localStorage.getItem('esc_cola') || '[]');
-  } catch (e) { filas = []; cola = []; }
+    listaClientes = JSON.parse(localStorage.getItem('esc_clientes') || '[]');
+  } catch (e) { filas = []; cola = []; listaClientes = []; }
+  poblarClientes();
 }
 
 function ahoraTxt() {
@@ -543,14 +585,23 @@ function aplicarItem(it) {
     var e2 = String(it.e2 || '').trim();
     var est = e2 === '' ? 'FALTA' : 'OK';
     if (idxEd !== -1) {
-      filas[idxEd] = [nuevoCod, it.e1 || filas[idxEd][1], e2, est];
+      var cliAct = (it.cli !== undefined && it.cli !== '') ? it.cli : (filas[idxEd][4] || '');
+      filas[idxEd] = [nuevoCod, it.e1 || filas[idxEd][1], e2, est, cliAct];
     }
     return 3;
   }
 
   var i = indice(cod);
-  if (i === -1) { filas.push([cod, it.t, '', 'FALTA']); return 1; }
-  if (filas[i][2] === '') { filas[i][2] = it.t; filas[i][3] = 'OK'; return 2; }
+  if (i === -1) {
+    var cliAsignado = (it.cli && it.cli !== 'TODOS') ? it.cli : 'SIN CLIENTE';
+    filas.push([cod, it.t, '', 'FALTA', cliAsignado]);
+    return 1;
+  }
+  if (filas[i][2] === '') {
+    filas[i][2] = it.t;
+    filas[i][3] = 'OK';
+    return 2;
+  }
   return 0;
 }
 
@@ -558,23 +609,33 @@ function registrar(cod) {
   cod = String(cod || '').replace(/\s+/g, '');
   if (!cod) return;
 
+  var cliSel = $('clienteSel').value || 'TODOS';
+  var idxExistente = indice(cod);
+
+  if (idxExistente === -1 && cliSel === 'TODOS') {
+    emitirBeep('warn');
+    mostrarMsg('Selecciona un cliente antes del Escaneo 1 (' + cod + ')', 'err');
+    return;
+  }
+
   var t = ahoraTxt();
-  var item = { accion: 'scan', c: cod, t: t };
+  var item = { accion: 'scan', c: cod, t: t, cli: cliSel };
   var r = aplicarItem(item);
 
   if (r === 1) {
     cola.push(item);
     emitirBeep('ok');
-    mostrarMsg('Escaneo 1 registrado: ' + cod, '');
+    mostrarMsg('Escaneo 1 [' + cliSel + ']: ' + cod, '');
   } else if (r === 2) {
     cola.push(item);
     emitirBeep('ok2');
-    mostrarMsg('Escaneo 2 completado (OK): ' + cod, 'ok');
+    var cliOriginal = filas[idxExistente][4] || 'SIN CLIENTE';
+    mostrarMsg('Escaneo 2 OK [' + cliOriginal + ']: ' + cod, 'ok');
   } else {
     emitirBeep('warn');
     mostrarMsg('Código ya cerrado anteriormente: ' + cod, 'err');
   }
-  
+
   if (navigator.vibrate) navigator.vibrate(90);
   $('fechaSel').value = hoyISO();
   guardarLocal();
@@ -587,6 +648,7 @@ function abrirModal(cod) {
   var f = filas[idx];
   $('editCodOriginal').value = f[0];
   $('editCod').value = f[0];
+  $('editCli').value = f[4] || '';
   $('editE1').value = f[1];
   $('editE2').value = f[2];
   $('modalEdit').className = 'modal-backdrop open';
@@ -599,13 +661,14 @@ function cerrarModal() {
 function guardarEdicion() {
   var codOrig = $('editCodOriginal').value;
   var nuevoCod = $('editCod').value.replace(/\s+/g, '');
+  var cli = $('editCli').value.trim();
   var e1 = $('editE1').value.trim();
   var e2 = $('editE2').value.trim();
   if (!nuevoCod || !e1) {
     alert('El código y el Escaneo 1 no pueden quedar vacíos.');
     return;
   }
-  var item = { accion: 'edit', c: codOrig, nuevoC: nuevoCod, e1: e1, e2: e2 };
+  var item = { accion: 'edit', c: codOrig, nuevoC: nuevoCod, cli: cli, e1: e1, e2: e2 };
   aplicarItem(item);
   cola.push(item);
   guardarLocal();
@@ -623,13 +686,14 @@ function eliminarRegistro() {
   guardarLocal();
   dibujar();
   cerrarModal();
-  mostrarMsg('Registro eliminado: ' + codOrig + ' (Recuerda sincronizar)', 'err');
+    mostrarMsg('Registro eliminado: ' + codOrig + ' (Recuerda sincronizar)', 'err');
 }
 
 function dibujar() {
   var tb = $('tb');
   tb.innerHTML = '';
   var fechaObjetivo = $('fechaSel').value;
+  var cliFiltro = $('clienteSel').value;
   var totalDia = 0;
   var faltanDia = 0;
   var filasVisibles = [];
@@ -638,10 +702,9 @@ function dibujar() {
     var f = filas[i];
     var f1 = extraerFechaISO(f[1]);
     var f2 = extraerFechaISO(f[2]);
-    
-    if (fechaObjetivo && f1 !== fechaObjetivo && f2 !== fechaObjetivo) {
-      continue;
-    }
+
+    if (fechaObjetivo && f1 !== fechaObjetivo && f2 !== fechaObjetivo) continue;
+    if (cliFiltro !== 'TODOS' && (f[4] || '') !== cliFiltro) continue;
 
     totalDia++;
     if (f[3] === 'FALTA') faltanDia++;
@@ -658,9 +721,9 @@ function dibujar() {
   if (filasVisibles.length === 0) {
     var trVacio = document.createElement('tr');
     var tdVacio = document.createElement('td');
-    tdVacio.colSpan = 5;
+    tdVacio.colSpan = 6;
     tdVacio.className = 'vacio';
-    tdVacio.textContent = 'Sin registros para la fecha seleccionada.';
+    tdVacio.textContent = 'Sin registros para el filtro y fecha seleccionados.';
     trVacio.appendChild(tdVacio);
     tb.appendChild(trVacio);
     return;
@@ -668,11 +731,16 @@ function dibujar() {
 
   filasVisibles.forEach(function (f) {
     var tr = document.createElement('tr');
-    
+
     var tdCod = document.createElement('td');
     tdCod.className = 'col-cod';
     tdCod.textContent = f[0];
     tr.appendChild(tdCod);
+
+    var tdCli = document.createElement('td');
+    tdCli.className = 'col-cli';
+    tdCli.textContent = f[4] || '—';
+    tr.appendChild(tdCli);
 
     var tdE1 = document.createElement('td');
     tdE1.className = 'col-fecha';
@@ -698,7 +766,7 @@ function dibujar() {
     btnEd.type = 'button';
     btnEd.className = 'btn-icon';
     btnEd.textContent = 'Editar';
-        btnEd.onclick = function () { abrirModal(f[0]); };
+    btnEd.onclick = function () { abrirModal(f[0]); };
     tdAcc.appendChild(btnEd);
     tr.appendChild(tdAcc);
 
@@ -801,6 +869,7 @@ function sincronizar() {
       if (!r.ok) throw new Error('Respuesta inválida del servidor');
       cola = cola.slice(envio.length);
       filas = r.filas;
+      if (r.clientes) { listaClientes = r.clientes; poblarClientes(); }
       cola.forEach(function (it) { aplicarItem(it); });
       guardarLocal();
       dibujar();
@@ -815,6 +884,7 @@ function cargarServidor() {
   mostrarMsg('Consultando base de datos...', '');
   fetch(API).then(function (r) { return r.json(); }).then(function (r) {
     filas = r.filas;
+    if (r.clientes) { listaClientes = r.clientes; poblarClientes(); }
     cola.forEach(function (it) { aplicarItem(it); });
     guardarLocal();
     dibujar();
