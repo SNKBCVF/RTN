@@ -107,6 +107,7 @@
     border-radius: 4px;
     margin-bottom: 10px;
     border: 1px solid #333;
+    object-fit: cover;
   }
 
   .fila {
@@ -334,20 +335,20 @@
       <span id="camBadge" style="font-weight:500; color:#6a6d70;">Cámara inactiva</span>
     </div>
 
-    <video id="v" playsinline muted></video>
+    <video id="v" playsinline muted autoplay></video>
 
     <div class="fila">
-      <button id="go" class="btn-primary" onclick="iniciar()">Activar Escáner</button>
-      <button id="stop" class="btn-danger" style="display:none" onclick="parar()">Cancelar Escáner</button>
+      <button id="go" type="button" class="btn-primary" onclick="iniciar()">Activar Escáner</button>
+      <button id="stop" type="button" class="btn-danger" style="display:none" onclick="parar()">Cancelar Escáner</button>
     </div>
 
     <div class="fila">
       <input id="c" inputmode="numeric" placeholder="Ingreso manual de código...">
-      <button class="btn-secondary" style="width:auto;" onclick="registrar($('c').value); $('c').value='';">Registrar</button>
+      <button type="button" class="btn-secondary" style="width:auto;" onclick="registrar($('c').value); $('c').value='';">Registrar</button>
     </div>
 
     <div class="fila">
-      <button class="btn-sync" onclick="sincronizar()">
+      <button type="button" class="btn-sync" onclick="sincronizar()">
         Sincronizar con Planilla (<span id="pend">0</span> pendientes)
       </button>
     </div>
@@ -364,12 +365,12 @@
         <label for="fechaSel">FECHA:</label>
         <input type="date" id="fechaSel" onchange="cambiarFecha()">
       </div>
-      <button class="btn-secondary" style="width:auto;" onclick="irAHoy()">Hoy</button>
+      <button type="button" class="btn-secondary" style="width:auto;" onclick="irAHoy()">Hoy</button>
     </div>
 
     <div class="seg-group">
-      <button id="btnTodos" class="seg-btn activo" onclick="filtrar('todos')">Todos (<span id="nt">0</span>)</button>
-      <button id="btnFaltan" class="seg-btn" onclick="filtrar('faltan')">Faltan (<span id="nf">0</span>)</button>
+      <button id="btnTodos" type="button" class="seg-btn activo" onclick="filtrar('todos')">Todos (<span id="nt">0</span>)</button>
+      <button id="btnFaltan" type="button" class="seg-btn" onclick="filtrar('faltan')">Faltan (<span id="nf">0</span>)</button>
     </div>
   </section>
 
@@ -432,7 +433,7 @@ var stream = null, activo = false, det = null, zx = null, audioCtx = null;
 function $(id) { return document.getElementById(id); }
 function clave(v) { return String(v).replace(/\s+/g, '').replace(/^0+(?=\d)/, ''); }
 
-/* Sintetizador de sonido Beep tipo pistola láser */
+/* Sonido realista y fuerte tipo pistola láser Zebra / Honeywell (2600 Hz onda cuadrada) */
 function emitirBeep(tipo) {
   try {
     var Ctx = window.AudioContext || window.webkitAudioContext;
@@ -440,29 +441,33 @@ function emitirBeep(tipo) {
     if (!audioCtx) audioCtx = new Ctx();
     if (audioCtx.state === 'suspended') audioCtx.resume();
 
-    var osc = audioCtx.createOscillator();
-    var gain = audioCtx.createGain();
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-
     var ahora = audioCtx.currentTime;
+
+    function pulso(inicio, duracion, freq) {
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = 'square'; // Onda cuadrada = timbre metálico realista de lector industrial
+      osc.frequency.setValueAtTime(freq, inicio);
+      gain.gain.setValueAtTime(1.0, inicio); // Volumen máximo
+      gain.gain.setValueAtTime(1.0, inicio + duracion - 0.01);
+      gain.gain.linearRampToValueAtTime(0.001, inicio + duracion);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(inicio);
+      osc.stop(inicio + duracion);
+    }
+
     if (tipo === 'ok') {
-      // Pitido agudo nítido de confirmación
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(1400, ahora);
-      osc.frequency.setValueAtTime(1800, ahora + 0.06);
-      gain.gain.setValueAtTime(0.35, ahora);
-      gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.16);
-      osc.start(ahora);
-      osc.stop(ahora + 0.16);
+      // Pitido clásico corto y penetrante de captura válida
+      pulso(ahora, 0.11, 2650);
+    } else if (tipo === 'ok2') {
+      // Doble pitido agudo rápido al cerrar el segundo escaneo (OK)
+      pulso(ahora, 0.08, 2650);
+      pulso(ahora + 0.11, 0.09, 3100);
     } else {
-      // Doble tono grave de advertencia (ya cerrado)
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(420, ahora);
-      gain.gain.setValueAtTime(0.35, ahora);
-      gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.25);
-      osc.start(ahora);
-      osc.stop(ahora + 0.25);
+      // Doble zumbido grave de error / código ya cerrado
+      pulso(ahora, 0.12, 320);
+      pulso(ahora + 0.16, 0.16, 260);
     }
   } catch (e) {}
 }
@@ -566,14 +571,14 @@ function registrar(cod) {
     mostrarMsg('Escaneo 1 registrado: ' + cod, '');
   } else if (r === 2) {
     cola.push(item);
-    emitirBeep('ok');
+    emitirBeep('ok2');
     mostrarMsg('Escaneo 2 completado (OK): ' + cod, 'ok');
   } else {
     emitirBeep('warn');
     mostrarMsg('Código ya cerrado anteriormente: ' + cod, 'err');
   }
   
-  if (navigator.vibrate) navigator.vibrate(90);
+  if (navigator.vibrate) navigator.vibrate(100);
   $('fechaSel').value = hoyISO();
   guardarLocal();
   dibujar();
@@ -688,133 +693,4 @@ function dibujar() {
     span.className = 'badge ' + (f[3] === 'OK' ? 'badge-ok' : 'badge-falta');
     span.textContent = f[3];
     tdEst.appendChild(span);
-    tr.appendChild(tdEst);
-
-    var tdAcc = document.createElement('td');
-    tdAcc.style.textAlign = 'center';
-    var btnEd = document.createElement('button');
-    btnEd.className = 'btn-icon';
-    btnEd.textContent = 'Editar';
-    btnEd.onclick = function () { abrirModal(f[0]); };
-    tdAcc.appendChild(btnEd);
-    tr.appendChild(tdAcc);
-
-    tb.appendChild(tr);
-  });
-}
-
-function iniciar() {
-  // Desbloquea el audio del navegador al tocar el botón
-  try {
-    var Ctx = window.AudioContext || window.webkitAudioContext;
-    if (Ctx && !audioCtx) audioCtx = new Ctx();
-    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-  } catch (e) {}
-
-  navigator.mediaDevices.getUserMedia({
-    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
-  }).then(function (s) {
-    stream = s;
-    var v = $('v');
-    v.srcObject = s;
-    return v.play();
-  }).then(function () {
-    $('v').style.display = 'block';
-    $('stop').style.display = 'inline-flex';
-    $('go').style.display = 'none';
-    $('camBadge').textContent = 'Buscando código...';
-    $('camBadge').style.color = '#107e3e';
-    det = ('BarcodeDetector' in window) ? new BarcodeDetector() : null;
-    activo = true;
-    buscar();
-  }).catch(function (e) {
-    mostrarMsg('Error de cámara: ' + e.message, 'err');
-  });
-}
-
-function parar() {
-  activo = false;
-  if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
-  $('v').style.display = 'none';
-  $('stop').style.display = 'none';
-  $('go').style.display = 'inline-flex';
-  $('camBadge').textContent = 'Cámara inactiva';
-  $('camBadge').style.color = '#6a6d70';
-}
-
-function leerFrame() {
-  var v = $('v');
-  if (det) {
-    return det.detect(v)
-      .then(function (r) { return r.length ? r[0].rawValue : null; })
-      .catch(function () { return null; });
-  }
-  if (typeof ZXing === 'undefined' || !v.videoWidth) return Promise.resolve(null);
-  var w = Math.min(v.videoWidth, 1000), h = Math.round(v.videoHeight * w / v.videoWidth);
-  var cv = document.createElement('canvas');
-  cv.width = w; cv.height = h;
-  cv.getContext('2d').drawImage(v, 0, 0, w, h);
-  if (!zx) {
-    var hints = new Map();
-    hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
-    zx = new ZXing.BrowserMultiFormatReader(hints);
-  }
-  return zx.decodeFromImageUrl(cv.toDataURL('image/jpeg', 0.9))
-    .then(function (r) { return r.getText(); })
-    .catch(function () { return null; });
-}
-
-function buscar() {
-  if (!activo) return;
-  leerFrame().then(function (c) {
-    if (!activo) return;
-    if (c) {
-      // Disparo único: registra el código, emite sonido y apaga la cámara al instante
-      parar();
-      registrar(c);
-      return;
-    }
-    setTimeout(buscar, det ? 200 : 500);
-  });
-}
-
-function sincronizar() {
-  if (!cola.length) { cargarServidor(); return; }
-  var envio = cola.slice();
-  mostrarMsg('Sincronizando ' + envio.length + ' cambios con servidor...', '');
-  fetch(API, { method: 'POST', body: JSON.stringify({ items: envio }) })
-    .then(function (r) { return r.json(); })
-    .then(function (r) {
-      if (!r.ok) throw new Error('Respuesta inválida del servidor');
-      cola = cola.slice(envio.length);
-      filas = r.filas;
-      cola.forEach(function (it) { aplicarItem(it); });
-      guardarLocal();
-      dibujar();
-      mostrarMsg('Sincronización completada (' + envio.length + ' cambios aplicados)', 'ok');
-    })
-    .catch(function (e) {
-      mostrarMsg('Error de conexión: ' + e.message + '. Los cambios siguen respaldados en el equipo.', 'err');
-    });
-}
-
-function cargarServidor() {
-  mostrarMsg('Consultando base de datos...', '');
-  fetch(API).then(function (r) { return r.json(); }).then(function (r) {
-    filas = r.filas;
-    cola.forEach(function (it) { aplicarItem(it); });
-    guardarLocal();
-    dibujar();
-    mostrarMsg('Base de datos actualizada', 'ok');
-  }).catch(function (e) {
-    mostrarMsg('No se pudo conectar al servidor: ' + e.message, 'err');
-  });
-}
-
-$('fechaSel').value = hoyISO();
-cargarLocal();
-dibujar();
-if (!cola.length) cargarServidor();
-</script>
-</body>
-</html>
+    t
