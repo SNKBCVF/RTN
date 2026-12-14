@@ -34,7 +34,6 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Barra superior estilo SAP Fiori Shell */
   .shell-bar {
     background: var(--sap-shell);
     color: #fff;
@@ -79,7 +78,6 @@
     gap: 12px;
   }
 
-  /* Tarjetas estilo SAP Panel */
   .card {
     background: var(--sap-card);
     border: 1px solid var(--sap-border);
@@ -116,16 +114,13 @@
     gap: 8px;
     align-items: center;
   }
-  .fila + .fila {
-    margin-top: 8px;
-  }
+  .fila + .fila { margin-top: 8px; }
 
-  /* Botones estilo SAP */
   button {
     font-family: inherit;
     font-size: 13px;
     font-weight: 600;
-    height: 36px;
+    height: 38px;
     padding: 0 14px;
     border-radius: 4px;
     border: 1px solid transparent;
@@ -138,44 +133,37 @@
   }
   button:active { transform: translateY(1px); }
 
-  .btn-primary {
-    background: var(--sap-primary);
-    color: #fff;
-    flex: 1;
-  }
+  .btn-primary { background: var(--sap-primary); color: #fff; flex: 1; font-size: 14px; }
   .btn-primary:hover { background: var(--sap-primary-hover); }
 
-  .btn-secondary {
-    background: #fff;
-    color: var(--sap-primary);
-    border-color: var(--sap-primary);
-  }
+  .btn-secondary { background: #fff; color: var(--sap-primary); border-color: var(--sap-primary); }
   .btn-secondary:hover { background: #ebf5fe; }
 
-  .btn-danger {
-    background: #fff;
-    color: var(--sap-err-text);
-    border-color: var(--sap-err-text);
-    flex: 1;
-  }
+  .btn-danger { background: #fff; color: var(--sap-err-text); border-color: var(--sap-err-text); flex: 1; }
+  .btn-danger-solid { background: var(--sap-err-text); color: #fff; }
 
-  .btn-sync {
-    background: var(--sap-ok-text);
-    color: #fff;
-    width: 100%;
-  }
+  .btn-sync { background: var(--sap-ok-text); color: #fff; width: 100%; }
   .btn-sync:hover { background: #0c6330; }
 
-  /* Inputs estilo SAP */
+  .btn-icon {
+    height: 28px;
+    padding: 0 8px;
+    font-size: 12px;
+    background: #f5f6f7;
+    color: var(--sap-primary);
+    border: 1px solid #d9d9d9;
+  }
+
   input[type="text"], input:not([type]), input[type="date"] {
     font-family: inherit;
     font-size: 14px;
-    height: 36px;
+    height: 38px;
     padding: 0 10px;
     border: 1px solid #89919a;
     border-radius: 4px;
     background: #fff;
     color: var(--sap-text);
+    width: 100%;
   }
   input:focus {
     outline: none;
@@ -189,7 +177,6 @@
     letter-spacing: 0.5px;
   }
 
-  /* Message Strip estilo SAP */
   .msg-strip {
     display: none;
     padding: 8px 12px;
@@ -205,33 +192,11 @@
   .msg-strip.ok { background: var(--sap-ok-bg); border-color: var(--sap-ok-border); color: var(--sap-ok-text); }
   .msg-strip.err { background: var(--sap-err-bg); border-color: var(--sap-err-border); color: var(--sap-err-text); }
 
-  /* Filtros y Fecha */
-  .filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-  }
-  .date-group {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex: 1;
-    min-width: 210px;
-  }
-  .date-group label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--sap-muted);
-  }
-  .date-group input[type="date"] { flex: 1; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .date-group { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 210px; }
+  .date-group label { font-size: 12px; font-weight: 600; color: var(--sap-muted); }
 
-  /* Segmented Button estilo SAP para Todos / Faltan */
-  .seg-group {
-    display: flex;
-    width: 100%;
-    margin-top: 8px;
-  }
+  .seg-group { display: flex; width: 100%; margin-top: 8px; }
   .seg-btn {
     flex: 1;
     background: #fff;
@@ -249,7 +214,6 @@
     font-weight: 600;
   }
 
-  /* Tabla estilo SAP ALV Grid */
   .table-wrap {
     background: var(--sap-card);
     border: 1px solid var(--sap-border);
@@ -257,24 +221,20 @@
     overflow: hidden;
     box-shadow: 0 1px 2px rgba(0,0,0,0.04);
   }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
-  }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
   thead th {
     background: #eff1f3;
     color: #32363a;
     font-weight: 700;
     text-align: left;
-    padding: 10px 8px;
+    padding: 10px 6px;
     border-bottom: 1px solid var(--sap-border);
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.3px;
   }
   tbody td {
-    padding: 9px 8px;
+    padding: 8px 6px;
     border-bottom: 1px solid #ededed;
     vertical-align: middle;
   }
@@ -284,45 +244,75 @@
   .col-cod {
     font-family: "Consolas", "Courier New", monospace;
     font-weight: 700;
-    font-size: 12.5px;
+    font-size: 12px;
     color: #1d2d3e;
     word-break: break-all;
   }
-  .col-fecha {
-    color: #474d53;
-    font-size: 11.5px;
-    line-height: 1.3;
-  }
-  .col-est {
-    text-align: center;
-    white-space: nowrap;
-  }
+  .col-fecha { color: #474d53; font-size: 11px; line-height: 1.3; }
+  .col-est { text-align: center; white-space: nowrap; }
 
-  /* Badges de Estado SAP */
   .badge {
     display: inline-block;
-    padding: 3px 8px;
+    padding: 2px 6px;
     border-radius: 3px;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.3px;
   }
-  .badge-ok {
-    background: var(--sap-ok-bg);
-    color: var(--sap-ok-text);
-    border: 1px solid var(--sap-ok-border);
-  }
-  .badge-falta {
-    background: var(--sap-err-bg);
-    color: var(--sap-err-text);
-    border: 1px solid var(--sap-err-border);
-  }
+  .badge-ok { background: var(--sap-ok-bg); color: var(--sap-ok-text); border: 1px solid var(--sap-ok-border); }
+  .badge-falta { background: var(--sap-err-bg); color: var(--sap-err-text); border: 1px solid var(--sap-err-border); }
 
-  .vacio {
-    text-align: center;
+  .vacio { text-align: center; color: var(--sap-muted); padding: 28px 12px !important; font-size: 13px; }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 6px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    overflow: hidden;
+  }
+  .modal-header {
+    background: var(--sap-shell);
+    color: #fff;
+    padding: 12px 16px;
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .field-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
     color: var(--sap-muted);
-    padding: 28px 12px !important;
-    font-size: 13px;
+    margin-bottom: 4px;
+  }
+  .modal-footer {
+    padding: 12px 16px;
+    background: #f5f6f7;
+    border-top: 1px solid var(--sap-border);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
   }
 </style>
 </head>
@@ -338,7 +328,6 @@
 
 <div class="wrap">
 
-  <!-- Módulo 1: Captura y Sincronización -->
   <section class="card">
     <div class="card-header">
       <span>Captura de Mercadería</span>
@@ -349,12 +338,12 @@
 
     <div class="fila">
       <button id="go" class="btn-primary" onclick="iniciar()">Activar Escáner</button>
-      <button id="stop" class="btn-danger" style="display:none" onclick="parar()">Detener Escáner</button>
+      <button id="stop" class="btn-danger" style="display:none" onclick="parar()">Cancelar Escáner</button>
     </div>
 
     <div class="fila">
       <input id="c" inputmode="numeric" placeholder="Ingreso manual de código...">
-      <button class="btn-secondary" onclick="registrar($('c').value); $('c').value='';">Registrar</button>
+      <button class="btn-secondary" style="width:auto;" onclick="registrar($('c').value); $('c').value='';">Registrar</button>
     </div>
 
     <div class="fila">
@@ -366,7 +355,6 @@
     <div id="msg" class="msg-strip"></div>
   </section>
 
-  <!-- Módulo 2: Parámetros de Filtro -->
   <section class="card">
     <div class="card-header">
       <span>Parámetros de Consulta</span>
@@ -376,16 +364,15 @@
         <label for="fechaSel">FECHA:</label>
         <input type="date" id="fechaSel" onchange="cambiarFecha()">
       </div>
-      <button class="btn-secondary" onclick="irAHoy()">Hoy</button>
+      <button class="btn-secondary" style="width:auto;" onclick="irAHoy()">Hoy</button>
     </div>
 
     <div class="seg-group">
       <button id="btnTodos" class="seg-btn activo" onclick="filtrar('todos')">Todos (<span id="nt">0</span>)</button>
-      <button id="btnFaltan" class="seg-btn" onclick="filtrar('faltan')">Pendientes / Faltan (<span id="nf">0</span>)</button>
+      <button id="btnFaltan" class="seg-btn" onclick="filtrar('faltan')">Faltan (<span id="nf">0</span>)</button>
     </div>
   </section>
 
-  <!-- Módulo 3: Grilla de Resultados ALV -->
   <section class="table-wrap">
     <table>
       <thead>
@@ -394,6 +381,7 @@
           <th>Escaneo 1</th>
           <th>Escaneo 2</th>
           <th style="text-align:center;">Estado</th>
+          <th style="text-align:center;">Acción</th>
         </tr>
       </thead>
       <tbody id="tb"></tbody>
@@ -402,13 +390,82 @@
 
 </div>
 
+<div id="modalEdit" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span>Modificar Registro</span>
+      <span style="cursor:pointer; font-size:18px;" onclick="cerrarModal()">&times;</span>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editCodOriginal">
+      <div class="field-group">
+        <label for="editCod">Código de Barras / QR:</label>
+        <input type="text" id="editCod">
+      </div>
+      <div class="field-group">
+        <label for="editE1">Fecha/Hora Escaneo 1:</label>
+        <input type="text" id="editE1">
+      </div>
+      <div class="field-group">
+        <label for="editE2">Fecha/Hora Escaneo 2 (vacío = FALTA):</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="editE2" placeholder="Sin segundo escaneo">
+          <button type="button" class="btn-secondary" style="width:auto; padding:0 10px;" onclick="$('editE2').value='';">Limpiar</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-danger-solid" onclick="eliminarRegistro()">Eliminar</button>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-secondary" onclick="cerrarModal()">Cancelar</button>
+        <button type="button" class="btn-primary" onclick="guardarEdicion()">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
-var API = 'https://script.google.com/macros/s/AKfycbw-sIF1yCJOKVaiZhKiQQO9EkigwOsBKw2LhKqzON1w1W2d7ttL1ze5AQdWU2cGg0nCNg/exec';
+var API = 'https://script.google.com/macros/s/AKfycbz5HjitN5tL__jRxGK55-45fT7Li61Cr2FST8XQRfUuDyW9HCUq5QI4EpORJv_98yc/exec';
 var filas = [], cola = [], filtro = 'todos';
-var ultimo = '', tVisto = 0, vistos = {}, stream = null, activo = false, det = null, zx = null;
+var stream = null, activo = false, det = null, zx = null, audioCtx = null;
 
 function $(id) { return document.getElementById(id); }
 function clave(v) { return String(v).replace(/\s+/g, '').replace(/^0+(?=\d)/, ''); }
+
+/* Sintetizador de sonido Beep tipo pistola láser */
+function emitirBeep(tipo) {
+  try {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    var ahora = audioCtx.currentTime;
+    if (tipo === 'ok') {
+      // Pitido agudo nítido de confirmación
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1400, ahora);
+      osc.frequency.setValueAtTime(1800, ahora + 0.06);
+      gain.gain.setValueAtTime(0.35, ahora);
+      gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.16);
+      osc.start(ahora);
+      osc.stop(ahora + 0.16);
+    } else {
+      // Doble tono grave de advertencia (ya cerrado)
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(420, ahora);
+      gain.gain.setValueAtTime(0.35, ahora);
+      gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.25);
+      osc.start(ahora);
+      osc.stop(ahora + 0.25);
+    }
+  } catch (e) {}
+}
 
 function mostrarMsg(texto, tipo) {
   var el = $('msg');
@@ -432,11 +489,7 @@ function extraerFechaISO(fechaHoraTxt) {
 }
 
 function cambiarFecha() { dibujar(); }
-
-function irAHoy() {
-  $('fechaSel').value = hoyISO();
-  dibujar();
-}
+function irAHoy() { $('fechaSel').value = hoyISO(); dibujar(); }
 
 function filtrar(f) {
   filtro = f;
@@ -472,37 +525,103 @@ function indice(cod) {
   return -1;
 }
 
-function aplicar(cod, t) {
+function aplicarItem(it) {
+  var accion = it.accion || 'scan';
+  var cod = String(it.c || '').replace(/\s+/g, '');
+  if (!cod) return 0;
+
+  if (accion === 'delete') {
+    var idxDel = indice(cod);
+    if (idxDel !== -1) filas.splice(idxDel, 1);
+    return -1;
+  }
+  if (accion === 'edit') {
+    var idxEd = indice(cod);
+    var nuevoCod = String(it.nuevoC || cod).replace(/\s+/g, '');
+    var e2 = String(it.e2 || '').trim();
+    var est = e2 === '' ? 'FALTA' : 'OK';
+    if (idxEd !== -1) {
+      filas[idxEd] = [nuevoCod, it.e1 || filas[idxEd][1], e2, est];
+    }
+    return 3;
+  }
+
   var i = indice(cod);
-  if (i === -1) { filas.push([cod, t, '', 'FALTA']); return 1; }
-  if (filas[i][2] === '') { filas[i][2] = t; filas[i][3] = 'OK'; return 2; }
+  if (i === -1) { filas.push([cod, it.t, '', 'FALTA']); return 1; }
+  if (filas[i][2] === '') { filas[i][2] = it.t; filas[i][3] = 'OK'; return 2; }
   return 0;
 }
 
 function registrar(cod) {
   cod = String(cod || '').replace(/\s+/g, '');
   if (!cod) return;
-  var k = clave(cod), ahora = Date.now();
-  if (vistos[k] && ahora - vistos[k] < 8000) {
-    mostrarMsg('Lectura duplicada omitida: ' + cod, '');
-    return;
-  }
-  vistos[k] = ahora;
-  var t = ahoraTxt(), r = aplicar(cod, t);
+
+  var t = ahoraTxt();
+  var item = { accion: 'scan', c: cod, t: t };
+  var r = aplicarItem(item);
+
   if (r === 1) {
-    cola.push({ c: cod, t: t });
+    cola.push(item);
+    emitirBeep('ok');
     mostrarMsg('Escaneo 1 registrado: ' + cod, '');
   } else if (r === 2) {
-    cola.push({ c: cod, t: t });
+    cola.push(item);
+    emitirBeep('ok');
     mostrarMsg('Escaneo 2 completado (OK): ' + cod, 'ok');
   } else {
-    mostrarMsg('Código ya cerrado anteriormente: ' + cod, '');
+    emitirBeep('warn');
+    mostrarMsg('Código ya cerrado anteriormente: ' + cod, 'err');
   }
   
-  if (navigator.vibrate) navigator.vibrate(80);
+  if (navigator.vibrate) navigator.vibrate(90);
   $('fechaSel').value = hoyISO();
   guardarLocal();
   dibujar();
+}
+
+function abrirModal(cod) {
+  var idx = indice(cod);
+  if (idx === -1) return;
+  var f = filas[idx];
+  $('editCodOriginal').value = f[0];
+  $('editCod').value = f[0];
+  $('editE1').value = f[1];
+  $('editE2').value = f[2];
+  $('modalEdit').className = 'modal-backdrop open';
+}
+
+function cerrarModal() {
+  $('modalEdit').className = 'modal-backdrop';
+}
+
+function guardarEdicion() {
+  var codOrig = $('editCodOriginal').value;
+  var nuevoCod = $('editCod').value.replace(/\s+/g, '');
+  var e1 = $('editE1').value.trim();
+  var e2 = $('editE2').value.trim();
+  if (!nuevoCod || !e1) {
+    alert('El código y el Escaneo 1 no pueden quedar vacíos.');
+    return;
+  }
+  var item = { accion: 'edit', c: codOrig, nuevoC: nuevoCod, e1: e1, e2: e2 };
+  aplicarItem(item);
+  cola.push(item);
+  guardarLocal();
+  dibujar();
+  cerrarModal();
+  mostrarMsg('Registro modificado: ' + nuevoCod + ' (Recuerda sincronizar)', 'ok');
+}
+
+function eliminarRegistro() {
+  var codOrig = $('editCodOriginal').value;
+  if (!confirm('¿Seguro que deseas eliminar el código ' + codOrig + '?')) return;
+  var item = { accion: 'delete', c: codOrig };
+  aplicarItem(item);
+  cola.push(item);
+  guardarLocal();
+  dibujar();
+  cerrarModal();
+  mostrarMsg('Registro eliminado: ' + codOrig + ' (Recuerda sincronizar)', 'err');
 }
 
 function dibujar() {
@@ -537,7 +656,7 @@ function dibujar() {
   if (filasVisibles.length === 0) {
     var trVacio = document.createElement('tr');
     var tdVacio = document.createElement('td');
-    tdVacio.colSpan = 4;
+    tdVacio.colSpan = 5;
     tdVacio.className = 'vacio';
     tdVacio.textContent = 'Sin registros para la fecha seleccionada.';
     trVacio.appendChild(tdVacio);
@@ -571,115 +690,17 @@ function dibujar() {
     tdEst.appendChild(span);
     tr.appendChild(tdEst);
 
+    var tdAcc = document.createElement('td');
+    tdAcc.style.textAlign = 'center';
+    var btnEd = document.createElement('button');
+    btnEd.className = 'btn-icon';
+    btnEd.textContent = 'Editar';
+    btnEd.onclick = function () { abrirModal(f[0]); };
+    tdAcc.appendChild(btnEd);
+    tr.appendChild(tdAcc);
+
     tb.appendChild(tr);
   });
 }
 
-function iniciar() {
-  navigator.mediaDevices.getUserMedia({
-    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
-  }).then(function (s) {
-    stream = s;
-    var v = $('v');
-    v.srcObject = s;
-    return v.play();
-  }).then(function () {
-    $('v').style.display = 'block';
-    $('stop').style.display = 'inline-flex';
-    $('go').style.display = 'none';
-    $('camBadge').textContent = 'Cámara activa';
-    $('camBadge').style.color = '#107e3e';
-    det = ('BarcodeDetector' in window) ? new BarcodeDetector() : null;
-    activo = true;
-    buscar();
-  }).catch(function (e) {
-    mostrarMsg('Error de cámara: ' + e.message, 'err');
-  });
-}
-
-function parar() {
-  activo = false;
-  if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
-  $('v').style.display = 'none';
-  $('stop').style.display = 'none';
-  $('go').style.display = 'inline-flex';
-  $('camBadge').textContent = 'Cámara inactiva';
-  $('camBadge').style.color = '#6a6d70';
-}
-
-function leerFrame() {
-  var v = $('v');
-  if (det) {
-    return det.detect(v)
-      .then(function (r) { return r.length ? r[0].rawValue : null; })
-      .catch(function () { return null; });
-  }
-  if (typeof ZXing === 'undefined' || !v.videoWidth) return Promise.resolve(null);
-  var w = Math.min(v.videoWidth, 1000), h = Math.round(v.videoHeight * w / v.videoWidth);
-  var cv = document.createElement('canvas');
-  cv.width = w; cv.height = h;
-  cv.getContext('2d').drawImage(v, 0, 0, w, h);
-  if (!zx) {
-    var hints = new Map();
-    hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
-    zx = new ZXing.BrowserMultiFormatReader(hints);
-  }
-  return zx.decodeFromImageUrl(cv.toDataURL('image/jpeg', 0.9))
-    .then(function (r) { return r.getText(); })
-    .catch(function () { return null; });
-}
-
-function buscar() {
-  if (!activo) return;
-  leerFrame().then(function (c) {
-    if (c) {
-      var t = Date.now();
-      if (!(c === ultimo && t - tVisto < 3000)) registrar(c);
-      ultimo = c;
-      tVisto = t;
-    }
-  }).then(function () {
-    setTimeout(buscar, det ? 250 : 700);
-  });
-}
-
-function sincronizar() {
-  if (!cola.length) { cargarServidor(); return; }
-  var envio = cola.slice();
-  mostrarMsg('Sincronizando ' + envio.length + ' registros con servidor...', '');
-  fetch(API, { method: 'POST', body: JSON.stringify({ items: envio }) })
-    .then(function (r) { return r.json(); })
-    .then(function (r) {
-      if (!r.ok) throw new Error('Respuesta inválida del servidor');
-      cola = cola.slice(envio.length);
-      filas = r.filas;
-      cola.forEach(function (it) { aplicar(it.c, it.t); });
-      guardarLocal();
-      dibujar();
-      mostrarMsg('Sincronización completada (' + envio.length + ' registros subidos)', 'ok');
-    })
-    .catch(function (e) {
-      mostrarMsg('Error de conexión: ' + e.message + '. Los datos siguen respaldados en el equipo.', 'err');
-    });
-}
-
-function cargarServidor() {
-  mostrarMsg('Consultando base de datos...', '');
-  fetch(API).then(function (r) { return r.json(); }).then(function (r) {
-    filas = r.filas;
-    cola.forEach(function (it) { aplicar(it.c, it.t); });
-    guardarLocal();
-    dibujar();
-    mostrarMsg('Base de datos actualizada', 'ok');
-  }).catch(function (e) {
-    mostrarMsg('No se pudo conectar al servidor: ' + e.message, 'err');
-  });
-}
-
-$('fechaSel').value = hoyISO();
-cargarLocal();
-dibujar();
-if (!cola.length) cargarServidor();
-</script>
-</body>
-</html>
+function i
