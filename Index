@@ -47,7 +47,7 @@
   </table>
 </div>
 <script>
-var API = 'https://github.com/SNKBCVF/RTN.git';
+var API = 'https://script.google.com/macros/s/AKfycbz5HjitN5tL__jRxGK55-45fT7Li61Cr2FST8XQRfUuDyW9HCUq5QI4EpORJv_98yc/exec';
 var filas = [], cola = [], filtro = 'todos';
 var ultimo = '', tVisto = 0, vistos = {}, stream = null, activo = false, det = null, zx = null;
 
