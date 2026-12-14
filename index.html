@@ -698,4 +698,136 @@ function dibujar() {
     btnEd.type = 'button';
     btnEd.className = 'btn-icon';
     btnEd.textContent = 'Editar';
-    btnEd.onclick
+        btnEd.onclick = function () { abrirModal(f[0]); };
+    tdAcc.appendChild(btnEd);
+    tr.appendChild(tdAcc);
+
+    tb.appendChild(tr);
+  });
+}
+
+function iniciar() {
+  try {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx && !audioCtx) audioCtx = new Ctx();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+
+  if (stream) {
+    stream.getTracks().forEach(function (t) { t.stop(); });
+    stream = null;
+  }
+
+  $('camBadge').textContent = 'Abriendo lente...';
+
+  navigator.mediaDevices.getUserMedia({
+    video: { facingMode: { ideal: 'environment' } }
+  }).then(function (s) {
+    stream = s;
+    var v = $('v');
+    v.srcObject = s;
+    return v.play();
+  }).then(function () {
+    $('v').style.display = 'block';
+    $('stop').style.display = 'inline-flex';
+    $('go').style.display = 'none';
+    $('camBadge').textContent = 'Buscando código...';
+    $('camBadge').style.color = '#107e3e';
+    det = ('BarcodeDetector' in window) ? new BarcodeDetector() : null;
+    activo = true;
+    buscar();
+  }).catch(function (e) {
+    $('camBadge').textContent = 'Cámara inactiva';
+    mostrarMsg('Error al abrir cámara: ' + e.message, 'err');
+  });
+}
+
+function parar() {
+  activo = false;
+  if (stream) {
+    stream.getTracks().forEach(function (t) { t.stop(); });
+    stream = null;
+  }
+  $('v').style.display = 'none';
+  $('stop').style.display = 'none';
+  $('go').style.display = 'inline-flex';
+  $('camBadge').textContent = 'Cámara inactiva';
+  $('camBadge').style.color = '#6a6d70';
+}
+
+function leerFrame() {
+  var v = $('v');
+  if (v.readyState < 2) return Promise.resolve(null);
+  if (det) {
+    return det.detect(v)
+      .then(function (r) { return r.length ? r[0].rawValue : null; })
+      .catch(function () { return null; });
+  }
+  if (typeof ZXing === 'undefined' || !v.videoWidth) return Promise.resolve(null);
+  var w = Math.min(v.videoWidth, 900), h = Math.round(v.videoHeight * w / v.videoWidth);
+  var cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  cv.getContext('2d').drawImage(v, 0, 0, w, h);
+  if (!zx) {
+    var hints = new Map();
+    hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+    zx = new ZXing.BrowserMultiFormatReader(hints);
+  }
+  return zx.decodeFromImageUrl(cv.toDataURL('image/jpeg', 0.85))
+    .then(function (r) { return r.getText(); })
+    .catch(function () { return null; });
+}
+
+function buscar() {
+  if (!activo) return;
+  leerFrame().then(function (c) {
+    if (!activo) return;
+    if (c) {
+      parar();
+      registrar(c);
+      return;
+    }
+    setTimeout(buscar, det ? 180 : 450);
+  });
+}
+
+function sincronizar() {
+  if (!cola.length) { cargarServidor(); return; }
+  var envio = cola.slice();
+  mostrarMsg('Sincronizando ' + envio.length + ' cambios con servidor...', '');
+  fetch(API, { method: 'POST', body: JSON.stringify({ items: envio }) })
+    .then(function (r) { return r.json(); })
+    .then(function (r) {
+      if (!r.ok) throw new Error('Respuesta inválida del servidor');
+      cola = cola.slice(envio.length);
+      filas = r.filas;
+      cola.forEach(function (it) { aplicarItem(it); });
+      guardarLocal();
+      dibujar();
+      mostrarMsg('Sincronización completada (' + envio.length + ' cambios aplicados)', 'ok');
+    })
+    .catch(function (e) {
+      mostrarMsg('Error de conexión: ' + e.message + '. Los cambios siguen respaldados en el equipo.', 'err');
+    });
+}
+
+function cargarServidor() {
+  mostrarMsg('Consultando base de datos...', '');
+  fetch(API).then(function (r) { return r.json(); }).then(function (r) {
+    filas = r.filas;
+    cola.forEach(function (it) { aplicarItem(it); });
+    guardarLocal();
+    dibujar();
+    mostrarMsg('Base de datos actualizada', 'ok');
+  }).catch(function (e) {
+    mostrarMsg('No se pudo conectar al servidor: ' + e.message, 'err');
+  });
+}
+
+$('fechaSel').value = hoyISO();
+cargarLocal();
+dibujar();
+if (!cola.length) cargarServidor();
+</script>
+</body>
+</html>
