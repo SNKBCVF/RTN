@@ -47,7 +47,7 @@
   </table>
 </div>
 <script>
-var API = 'PEGA_AQUI_LA_URL_EXEC';
+var API = 'https://github.com/SNKBCVF/RTN.git';
 var filas = [], cola = [], filtro = 'todos';
 var ultimo = '', tVisto = 0, vistos = {}, stream = null, activo = false, det = null, zx = null;
 
