@@ -606,7 +606,17 @@ function aplicarItem(it) {
 }
 
 function registrar(cod) {
-  cod = String(cod || '').replace(/\s+/g, '');
+  cod = String(cod || '').trim();
+  if (!cod) return;
+
+  // Extraer solo el "id" si es un QR JSON (ej. Mercado Libre)
+  if (cod.startsWith('{')) {
+    try {
+      var obj = JSON.parse(cod);
+      if (obj && obj.id) cod = String(obj.id);
+    } catch (e) {}
+  }
+  cod = cod.replace(/\s+/g, '');
   if (!cod) return;
 
   var cliSel = $('clienteSel').value || 'TODOS';
